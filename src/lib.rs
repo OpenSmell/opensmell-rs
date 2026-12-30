@@ -241,6 +241,7 @@ pub mod framework;
 pub mod adaptive;
 pub mod normalize;
 pub mod manifest;
+pub mod ffi;
 pub mod poisoning;
 pub mod quality;
 pub mod timing;
