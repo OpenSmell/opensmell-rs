@@ -20,6 +20,9 @@ pub enum OpenSmellError {
     #[error("Calibration failed: {0}")]
     Calibration(String),
 
+    #[error("Normalization failed: {0}")]
+    Normalization(String),
+
     #[error("IO error: {0}")]
     Io(#[from] std::io::Error),
 
@@ -235,6 +238,8 @@ pub mod protocol;
 pub mod preprocessing;
 pub mod framework;
 pub mod adaptive;
+pub mod normalize;
+pub mod manifest;
 pub mod poisoning;
 pub mod quality;
 pub mod timing;
@@ -257,6 +262,8 @@ pub use preprocessing::{RawData, BaselineCorrection, BaselineMethod, SignalFilte
 pub use adaptive::{AdaptiveAnomalyDetector, AdaptiveThreshold, DetectionConfig, FailSafeSystem, LabelingSystem, DetectionResult, AccuracyImprovement, DetectorState, LabelingStats, FailSafeResult, LabelRecord, WARMUP_SECONDS, STUCK_ZERO_SECONDS, WARNING_SECONDS, CRITICAL_SECONDS, EMERGENCY_SECONDS, RESET_NORMAL_SECONDS};
 pub use poisoning::{PoisoningDetector, SensorHealthConfig, SensorHealthStatus, SensorMetrics, DegradationType};
 pub use quality::{compute_quality, ChannelSeries, QualityParams, QualityReport};
+pub use normalize::{normalize_channel, normalize_reading, NormalizationParams};
+pub use manifest::ReproducibilityManifest;
 pub use training::{train_classifier, TrainOptions, TrainingReport, ClassifierModel, ModelCard,
                    ConfusionCell, PairSimilarity, LabeledRecording, paradigm_window_features,
                    extract_window_features_by_mode, feature_length_for, framework_feature_len,
