@@ -143,6 +143,7 @@ pub const R0_WINDOW_MIN_SAMPLES: usize = 5;
 /// Ceiling: on a long recording an unbounded 15% would swallow the onset, so the
 /// baseline must stay inside the leading plateau.
 pub const R0_WINDOW_MAX_SAMPLES: usize = 30;
+pub const FEATURE_DEFINITION_VERSION: u32 = 1;
 
 /// Number of leading samples forming the R0 baseline window.
 ///
@@ -252,9 +253,11 @@ pub mod smellability;
 
 pub mod vial;
 pub use features::{FeatureGroup, extract_features, extract_features_with_sr,
-                   extract_window_features, extract_window_features_with_sr, feature_names};
+                   extract_window_features, extract_window_features_with_sr, feature_names,
+                   feature_count};
+pub use calibration::{fit_power_law, invert_concentration, calibrate_quick, CalibrationFit,
+                      AutoTune, Calibrator, CalibrationProfile, CrossDeviceCalibrator};
 pub use anomaly::{AnomalyDetector, AnomalyScore, AnomalyMethod};
-pub use calibration::{AutoTune, Calibrator, CalibrationProfile, CrossDeviceCalibrator};
 pub use health::{HealthMonitor, SensorHealth, HealthStatus, FleetHealth, fisher_discriminant_ratio, pairwise_fdr, euclidean_distance, cosine_similarity, similarity_warning};
 pub use protocol::{OsmProtocol, OsmMessage, format_event, KNOWN_PHASE_LABELS,
                    SAMPLE_INDEX_DEVICE_ASSIGNED};

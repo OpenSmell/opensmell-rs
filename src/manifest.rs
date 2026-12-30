@@ -31,14 +31,11 @@ impl ReproducibilityManifest {
             calibration_state: None,
             environment: BTreeMap::new(),
             software_version: env!("CARGO_PKG_VERSION").to_string(),
-            feature_version: 1,
+            feature_version: crate::FEATURE_DEFINITION_VERSION,
             model_version: None,
             input_hash: None,
             output_hash: None,
-            timestamp_ms: std::time::SystemTime::now()
-                .duration_since(std::time::UNIX_EPOCH)
-                .map(|d| d.as_millis() as u64)
-                .unwrap_or(0),
+            timestamp_ms: now_ms(),
             unknown_fields: BTreeMap::new(),
         }
     }
@@ -64,6 +61,22 @@ impl ReproducibilityManifest {
     }
 }
 
+/// Current time in milliseconds since UNIX epoch.
+/// Returns 0 on platforms where SystemTime is not available (e.g., WASM).
+fn now_ms() -> u64 {
+    #[cfg(target_arch = "wasm32")]
+    {
+        0
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.as_millis() as u64)
+            .unwrap_or(0)
+    }
+}
+
 impl Default for ReproducibilityManifest {
     fn default() -> Self {
         Self::new()
@@ -77,7 +90,7 @@ mod tests {
     #[test]
     fn manifest_has_defaults() {
         let m = ReproducibilityManifest::new();
-        assert_eq!(m.feature_version, 1);
+        assert_eq!(m.feature_version, crate::FEATURE_DEFINITION_VERSION);
         assert!(!m.software_version.is_empty());
         assert!(m.device_id.is_none());
     }

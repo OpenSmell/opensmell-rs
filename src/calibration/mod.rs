@@ -755,3 +755,72 @@ mod tests {
         assert!(back.verification.verified);
     }
 }
+
+/// Fit power law ``rr = a * C^b`` via log-log linear regression.
+/// Returns (a, b, n_points).
+pub fn fit_power_law(rr: &[f64], concentrations: &[f64]) -> Result<CalibrationFit> {
+    if rr.len() != concentrations.len() || rr.len() < 2 {
+        return Err(OpenSmellError::Calibration(
+            "need at least 2 matching rr/concentration pairs".to_string(),
+        ));
+    }
+
+    let mut sum_x = 0.0_f64;
+    let mut sum_y = 0.0_f64;
+    let mut sum_xx = 0.0_f64;
+    let mut sum_xy = 0.0_f64;
+    let n = rr.len() as f64;
+
+    for (&r, &c) in rr.iter().zip(concentrations.iter()) {
+        if r <= 0.0 || c <= 0.0 {
+            continue;
+        }
+        let x = c.ln();
+        let y = r.ln();
+        sum_x += x;
+        sum_y += y;
+        sum_xx += x * x;
+        sum_xy += x * y;
+    }
+
+    let denom = n * sum_xx - sum_x * sum_x;
+    if denom.abs() < 1e-12 {
+        return Err(OpenSmellError::Calibration(
+            "concentrations have zero variance".to_string(),
+        ));
+    }
+
+    let b = (n * sum_xy - sum_x * sum_y) / denom;
+    let log_a = (sum_y - b * sum_x) / n;
+    let a = log_a.exp();
+
+    Ok(CalibrationFit { a, b, n_points: rr.len() })
+}
+
+/// Invert concentration from rr: ``C = (rr / a)^(1/b)``.
+pub fn invert_concentration(rr: f64, a: f64, b: f64) -> f64 {
+    if a <= 0.0 || b.abs() < 1e-9 || rr <= 0.0 {
+        return 0.0;
+    }
+    (rr / a).powf(1.0 / b)
+}
+
+/// Quick calibration from a single reference point (b = -0.5 nominal MOX).
+pub fn calibrate_quick(rr_at_reference: f64, reference_ppm: f64) -> Result<CalibrationFit> {
+    if rr_at_reference <= 0.0 || reference_ppm <= 0.0 {
+        return Err(OpenSmellError::Calibration(
+            "reference values must be positive".to_string(),
+        ));
+    }
+    let b = -0.5;
+    let a = rr_at_reference / reference_ppm.powf(b);
+    Ok(CalibrationFit { a, b, n_points: 1 })
+}
+
+/// Result of a power-law calibration fit.
+#[derive(Debug, Clone, serde::Serialize)]
+pub struct CalibrationFit {
+    pub a: f64,
+    pub b: f64,
+    pub n_points: usize,
+}

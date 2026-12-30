@@ -234,3 +234,8 @@ fn hardware_extract_window(window: &[Vec<f64>], _baseline: &crate::Baseline) -> 
     }
     Ok(features)
 }
+
+/// Number of features for a channel count: 28*c + c*(c-1)/2 + 4.
+pub fn feature_count(n_channels: usize) -> usize {
+    28 * n_channels + (n_channels * (n_channels - 1)) / 2 + 4
+}
