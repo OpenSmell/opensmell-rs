@@ -241,6 +241,7 @@ pub mod framework;
 pub mod adaptive;
 pub mod normalize;
 pub mod manifest;
+pub mod capability;
 pub mod ffi;
 pub mod poisoning;
 pub mod quality;
@@ -268,6 +269,10 @@ pub use poisoning::{PoisoningDetector, SensorHealthConfig, SensorHealthStatus, S
 pub use quality::{compute_quality, ChannelSeries, QualityParams, QualityReport};
 pub use normalize::{normalize_channel, normalize_reading, NormalizationParams};
 pub use manifest::ReproducibilityManifest;
+pub use capability::{
+    CapabilityDescriptor, ChannelCapability, CalibrationDeclaration, EvidenceTier,
+    OperatingEnvelope, ResponseClaim, TransductionChain, Interface, CapabilityRegistry,
+};
 pub use training::{train_classifier, TrainOptions, TrainingReport, ClassifierModel, ModelCard,
                    ConfusionCell, PairSimilarity, LabeledRecording, paradigm_window_features,
                    extract_window_features_by_mode, feature_length_for, framework_feature_len,
