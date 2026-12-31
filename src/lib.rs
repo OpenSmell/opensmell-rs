@@ -242,6 +242,7 @@ pub mod adaptive;
 pub mod normalize;
 pub mod manifest;
 pub mod capability;
+pub mod acceptance;
 pub mod ffi;
 pub mod poisoning;
 pub mod quality;
@@ -272,6 +273,11 @@ pub use manifest::ReproducibilityManifest;
 pub use capability::{
     CapabilityDescriptor, ChannelCapability, CalibrationDeclaration, EvidenceTier,
     OperatingEnvelope, ResponseClaim, TransductionChain, Interface, CapabilityRegistry,
+};
+pub use acceptance::{
+    AcceptanceCriteria, TaskType, TaskVerdict, TaskVerdictRecord, MetricResult, MetricDirection,
+    QuantificationCriteria, MonitoringCriteria, OpenSetCriteria,
+    evaluate_quantification, evaluate_monitoring, evaluate_open_set, evaluate_task,
 };
 pub use training::{train_classifier, TrainOptions, TrainingReport, ClassifierModel, ModelCard,
                    ConfusionCell, PairSimilarity, LabeledRecording, paradigm_window_features,
